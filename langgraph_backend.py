@@ -2,7 +2,7 @@ from langgraph.graph import StateGraph, START, END
 from typing import TypedDict, Annotated
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -34,7 +34,7 @@ def chat_node(state: ChatState) -> ChatState:
 
 
 graph = StateGraph(ChatState)
-checkpointer = MemorySaver()
+checkpointer = InMemorySaver()
 
 # nodes
 graph.add_node('chat_node', chat_node)

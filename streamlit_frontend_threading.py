@@ -19,7 +19,8 @@ def add_thread(thread_id):
         st.session_state['chat_threads'].append(thread_id)
 
 def load_conversation(thread_id):
-    return chat_bot.get_state(config={'configurable': {'thread_id': thread_id}}).value['messages']
+    # print(chat_bot.get_state(config={'configurable': {'thread_id': thread_id}}))
+    return chat_bot.get_state(config={'configurable': {'thread_id': thread_id}}).values['messages']
 
 st.title("My Chatbot")
 
