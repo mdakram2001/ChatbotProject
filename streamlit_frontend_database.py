@@ -1,5 +1,5 @@
 import streamlit as st
-from langgraph_database_backend import chat_bot, retrieve_all_threads, HumanMessage
+from langgraph_database_backend import chat_bot, retrieve_all_threads, HumanMessage, AIMessage
 import uuid
 
 # ==================================== utility function ===========================================
@@ -37,7 +37,11 @@ add_thread(st.session_state['thread_id'])
 # ================================ Configuration for the chatbot stream ===========================================
 
 CONFIG = {
-    'configurable': {'thread_id': st.session_state['thread_id']}
+    'configurable': {'thread_id': st.session_state['thread_id']},
+    'metadata':{
+        "thread_id": st.session_state['thread_id']
+    },
+    'run_name':"chat_run"
 }
 
 # ==================================== Sidebar for previous conversations and thread ID display ===========================
@@ -77,15 +81,18 @@ if user_input:
 
     
 
-    # Placeholder response from the chatbot
-    
+    # This will be replaced by the actual response from the chatbot once we integrate the streaming response from the chatbot into the Streamlit app.
     with st.chat_message("assistant"):
-        ai_message = st.write_stream(
-            message_chunk.content for message_chunk, metadata in chat_bot.stream(
+        def ai_only_stream():
+            for message_chunk, metadata in chat_bot.stream(
                 {'messages': [HumanMessage(content=user_input)]},
                 config=CONFIG,
                 stream_mode='messages'
-            )
-        )
+            ):
+                if isinstance(message_chunk, AIMessage):
+                    yield message_chunk.content
+        
+        ai_message = st.write_stream(ai_only_stream())
+            
     st.session_state['message_history'].append({"role": "assistant", "content": ai_message})
     
